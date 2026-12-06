@@ -1,0 +1,6 @@
+# Personal settings and account data - never commit
+private/
+backtest/data/
+*.csv
+*.xlsx
+.env

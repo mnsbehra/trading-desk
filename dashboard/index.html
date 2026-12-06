@@ -1,0 +1,295 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.td-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.td-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.td-lede{margin:0;color:var(--color-fg)}
+.td-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.td-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--cds-gap-md)}
+.td-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.td-card h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-sm)}
+.td-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums}
+.td-light{display:flex;align-items:center;gap:var(--cds-gap-md)}
+.td-dot{width:44px;height:44px;border-radius:50%;flex:none;background:var(--cds-chart-muted)}
+.td-dot.red{background:var(--color-bad)}.td-dot.yellow{background:var(--color-warn)}.td-dot.green{background:var(--color-ok)}
+.td-chart{position:relative;min-height:240px}
+.td-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap}
+.td-chart .tick text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.td-chart .domain,.td-chart .tick line{stroke:var(--cds-chart-axis)}
+.td-scroll{overflow-x:auto}
+.td-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:var(--cds-font-size-body)}
+.td-table th,.td-table td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.td-table th:first-child,.td-table td:first-child{text-align:left}
+.td-table td.td-text,.td-table th.td-text{text-align:left;white-space:normal;min-width:160px}
+.td-good{color:var(--color-ok)}.td-bad{color:var(--color-bad)}
+.td-idea dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:var(--cds-gap-sm) 0}
+.td-idea dt{color:var(--color-fg-muted)}.td-idea dd{margin:0}
+.td-case{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-sm)}
+.td-case h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.td-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.td-sw{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:4px}
+</style>
+
+<div class="td-wrap" data-read lang="en">
+  <header id="top">
+    <h1 class="td-title">Trading desk</h1>
+    <p class="td-lede">Traffic light is <b data-draw="light-word" data-source="light_now" data-field="light" data-row="0">—</b>: <span data-draw="light-advice">—</span></p>
+    <p class="td-muted">Suggestions only — you decide and place every order. Not financial advice. Market data as of <span data-draw="asof" data-source="light_now" data-field="date" data-row="0">—</span>.</p>
+  </header>
+
+  <section id="market" class="td-card">
+    <h2>Market traffic light</h2>
+    <div class="td-light">
+      <div class="td-dot" data-draw="light-dot" data-source="light_now"></div>
+      <div>
+        <div>QQQ <b data-draw="qqq" data-source="light_now" data-field="qqq" data-row="0">—</b> vs 50-day average <b data-draw="qqq50" data-source="light_now" data-field="qqq_ma50" data-row="0">—</b></div>
+        <div>SPY <b data-draw="spy" data-source="light_now" data-field="spy" data-row="0">—</b> vs 50-day average <b data-draw="spy50" data-source="light_now" data-field="spy_ma50" data-row="0">—</b></div>
+        <div class="td-muted">Red: QQQ below its 50-day average. Green: QQQ and SPY above their 50-day averages and QQQ's 20-day above its 50-day. Otherwise yellow.</div>
+      </div>
+    </div>
+    <div class="td-legend" style="margin-top:var(--cds-gap-md)">
+      <span><i class="td-sw" style="background:var(--cds-chart-series-1, currentColor)" data-draw="sw0"></i>QQQ close</span>
+      <span><i class="td-sw" data-draw="sw1"></i>50-day average</span>
+      <span><i class="td-sw" data-draw="sw2"></i>200-day average</span>
+      <span>Strip under the chart: daily light</span>
+    </div>
+    <div class="td-chart" id="regime-chart" data-draw="regime-chart" data-source="regime"></div>
+  </section>
+
+  <section id="account" class="td-grid">
+    <div class="td-card"><div class="td-muted">Account value (EUR)</div><div class="td-big" data-draw="nl" data-source="account" data-field="net_liquidation_eur" data-row="0">—</div></div>
+    <div class="td-card"><div class="td-muted">Cash (EUR)</div><div class="td-big" data-draw="cash" data-source="account" data-field="cash_eur" data-row="0">—</div></div>
+    <div class="td-card"><div class="td-muted">Open positions, unrealised (USD)</div><div class="td-big" data-draw="upl" data-source="pos_total">—</div></div>
+  </section>
+
+  <section id="positions" class="td-card">
+    <h2>Open positions</h2>
+    <div class="td-scroll">
+      <table class="td-table" data-source="pos_view" data-row-key="symbol">
+        <thead><tr>
+          <th data-field="symbol">Stock</th><th data-field="price">Price ($)</th><th data-field="gain_pct">Gain</th>
+          <th data-field="stop">Stop ($)</th><th data-field="to_stop_pct">To stop</th><th data-field="target">Target ($)</th>
+          <th data-field="action" class="td-text">Suggestion</th>
+        </tr></thead>
+        <tbody data-draw="pos-rows"></tbody>
+      </table>
+    </div>
+    <p class="td-muted">Stops and targets are the levels of your IBKR email alerts. Prices refresh from your IBKR account each time the page opens.</p>
+  </section>
+
+  <section id="ideas" class="td-card">
+    <h2>Today's idea</h2>
+    <div data-draw="ideas" data-source="ideas"></div>
+  </section>
+
+  <section id="watchlist" class="td-card">
+    <h2>Watchlist: stocks passing the trend rules</h2>
+    <p class="td-muted">Normal buys wait for a green or yellow light and a dip to the 20-day average. "Near 20-day" means within 2% of it.</p>
+    <div class="td-scroll">
+      <table class="td-table" data-source="watch" data-row-key="sym">
+        <thead><tr>
+          <th data-field="sym">Stock</th><th data-field="sector" class="td-text">Sector</th><th data-field="close">Price ($)</th>
+          <th data-field="rs">Strength rank</th><th data-field="to_ma20_pct">vs 20-day</th><th data-field="from52h">From 52-wk high</th><th data-field="status" class="td-text">Status</th>
+        </tr></thead>
+        <tbody data-draw="watch-rows"></tbody>
+      </table>
+    </div>
+    <p class="td-muted">Refreshed each weekday at about 15:05 Helsinki by the daily brief, from the previous US close. Prices in the positions table and account cards are live.</p>
+  </section>
+
+  <section id="backtest" class="td-card">
+    <h2>Backtest: rules vs holding QQQ, Dec 2025 – Nov 2026</h2>
+    <p>Rules finished <b data-draw="bt-rules" data-source="bt_last" data-field="rules" data-row="0">—</b>, holding QQQ <b data-draw="bt-qqq" data-source="bt_last" data-field="hold_qqq" data-row="0">—</b>. The rules' worst drop was much smaller, which is their main benefit.</p>
+    <div class="td-legend">
+      <span><i class="td-sw" data-draw="sw3"></i>Rules (v3 + dip slot)</span>
+      <span><i class="td-sw" data-draw="sw4"></i>Hold QQQ</span>
+    </div>
+    <div class="td-chart" id="bt-chart" data-draw="bt-chart" data-source="backtest"></div>
+    <p class="td-muted">One year, 25 hand-picked large caps: a sanity check, not a forecast.</p>
+  </section>
+
+  <section id="results" class="td-card">
+    <h2>Monthly results</h2>
+    <div class="td-scroll">
+      <table class="td-table" data-source="monthly" data-row-key="month">
+        <thead><tr><th data-field="month">Month</th><th data-field="realised_usd">Realised ($)</th><th data-field="trades_closed">Trades closed</th><th data-field="tax_set_aside_eur">Tax set aside (€)</th><th data-field="account_value_eur">Account value (€)</th></tr></thead>
+        <tbody data-draw="month-rows"></tbody>
+      </table>
+    </div>
+    <p class="td-muted">Full records are in your Trading Tracker 2026 sheet.</p>
+  </section>
+</div>
+
+<script>
+const num = (v) => (v === null || v === undefined || v === '' ? null : +v);
+const f2 = d3.format(',.2f'), pct = d3.format('+.1%'), pct0 = d3.format('.0%');
+const LIGHT_ADVICE = {
+  red: 'no normal buys; only the half-size dip slot is open.',
+  yellow: 'up to 3 positions at half size.',
+  green: 'up to 5 positions at full size.'
+};
+
+dash.loader('positions', {
+  description: 'Turns the IBKR positions answer into one row per stock.',
+  fn: ({answer}) => (answer.positions || []).map((p) => ({
+    symbol: p.contract_description, shares: +p.position, avg_price: +p.average_price,
+    price: +p.market_price, value_usd: +p.market_value, unrealized_usd: +p.unrealized_pnl, today_usd: +p.daily_pnl
+  }))
+});
+dash.loader('account', {
+  description: 'Turns the IBKR account summary into one row.',
+  fn: ({answer}) => [{net_liquidation_eur: +answer.net_liquidation, cash_eur: +answer.total_cash_value, positions_eur: +answer.gross_position_value}]
+});
+
+dash.loader('regime', {
+  description: 'Reads the market file, treating NaN (an average not yet available) as empty.',
+  fn: ({answer}) => {
+    const rows = typeof answer === 'string' ? JSON.parse(answer.replace(/\bNaN\b/g, 'null')) : answer;
+    if (!Array.isArray(rows)) throw new Error('Market file is not a list of days.');
+    return rows;
+  }
+});
+
+dash.calc('light_now', {
+  title: 'Traffic light today', description: 'The latest day of the market data.',
+  inputs: ['regime'], fn: (regime) => regime.length ? [regime[regime.length - 1]] : []
+});
+dash.calc('bt_last', {
+  title: 'Backtest final returns', description: 'Last day of the backtest, % return since start.',
+  inputs: ['backtest'], fn: (bt) => bt.length ? [{rules: bt[bt.length - 1].rules / 100, hold_qqq: bt[bt.length - 1].hold_qqq / 100}] : []
+});
+dash.calc('pos_total', {
+  title: 'Unrealised P&L', description: 'Sum of unrealised P&L over open positions (USD).',
+  inputs: ['positions'], fn: (positions) => d3.sum(positions, (p) => +p.unrealized_usd)
+});
+dash.calc('pos_view', {
+  title: 'Positions vs stop and target', description: 'Each position against its agreed stop and target, with the rule-based suggestion.',
+  inputs: ['positions', 'levels'],
+  fn: (positions, levels) => positions.map((p) => {
+    const lv = levels.find((l) => l.symbol === p.symbol) || {};
+    const stop = lv.stop ? +lv.stop : p.avg_price * 0.93;
+    const target = lv.target ? +lv.target : null;
+    let action = 'Hold; stop alert is set.';
+    if (p.price <= stop) action = 'Stop level hit: rule says exit.';
+    else if (target && p.price >= target) action = 'Target hit: sell, or sell half and trail if the light is green.';
+    else if (!target) action = 'Past target: hold with the trailing stop.';
+    return {symbol: p.symbol, price: p.price, gain_pct: p.price / p.avg_price - 1, stop, to_stop_pct: stop / p.price - 1, target, action};
+  })
+});
+dash.calc('watch', {
+  title: 'Watchlist', description: 'Stocks in the scan that pass all trend-template rules.',
+  inputs: ['scan'],
+  fn: (scan) => scan.filter((r) => r.template === 'True').map((r) => {
+    const close = +r.close, ma20 = +r.sma20, to = close / ma20 - 1;
+    return {sym: r.sym, sector: r.sector, close, rs: +r.rs, to_ma20_pct: to, from52h: +r.from52h / 100,
+      status: Math.abs(to) <= 0.02 ? 'Near 20-day: buy zone when light allows' : (to > 0 ? 'Above 20-day: wait for a dip' : 'Below 20-day: wait to reclaim it')};
+  }).sort((a, b) => b.rs - a.rs)
+});
+
+const swatch = (i, el) => { el.style.background = i < 0 ? 'var(--cds-chart-muted)' : dash.colors[i]; };
+dash.draw('sw0', (el) => swatch(0, el));
+dash.draw('sw1', (el) => swatch(1, el));
+dash.draw('sw2', (el) => swatch(2, el));
+dash.draw('sw3', (el) => swatch(0, el));
+dash.draw('sw4', (el) => swatch(1, el));
+
+function one(id) { const d = dash.data(id); return d.status === 'ok' && d.data.length ? d.data[0] : null; }
+function txt(name, id, field, fmt) {
+  dash.draw(name, (el) => { const r = one(id); el.textContent = r && r[field] !== null && r[field] !== undefined ? fmt(r[field]) : '—'; });
+}
+txt('light-word', 'light_now', 'light', (v) => String(v).toUpperCase());
+txt('asof', 'light_now', 'date', (v) => d3.utcFormat('%-d %b %Y')(new Date(v)));
+txt('qqq', 'light_now', 'qqq', (v) => f2(+v));
+txt('qqq50', 'light_now', 'qqq_ma50', (v) => f2(+v));
+txt('spy', 'light_now', 'spy', (v) => f2(+v));
+txt('spy50', 'light_now', 'spy_ma50', (v) => f2(+v));
+txt('nl', 'account', 'net_liquidation_eur', (v) => f2(v));
+txt('cash', 'account', 'cash_eur', (v) => f2(v));
+txt('bt-rules', 'bt_last', 'rules', (v) => pct(v));
+txt('bt-qqq', 'bt_last', 'hold_qqq', (v) => pct(v));
+dash.draw('light-advice', (el) => { const r = one('light_now'); el.textContent = r ? LIGHT_ADVICE[r.light] : '—'; });
+dash.draw('light-dot', (el) => { const r = one('light_now'); el.className = 'td-dot' + (r ? ' ' + r.light : ''); });
+dash.draw('upl', (el) => {
+  const d = dash.data('pos_total');
+  if (d.status !== 'ok' || d.data === null) { el.textContent = '—'; return; }
+  el.textContent = (d.data >= 0 ? '+' : '') + f2(d.data); el.className = 'td-big ' + (d.data >= 0 ? 'td-good' : 'td-bad');
+});
+
+function rowsDraw(name, id, cells) {
+  dash.draw(name, (tb) => {
+    const d = dash.data(id);
+    tb.replaceChildren();
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.textContent = 'This table failed to load.'; return; }
+    if (d.status !== 'ok') return;
+    if (!d.data.length) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 8; td.textContent = 'Nothing here right now.'; return; }
+    d.data.forEach((r) => { const tr = tb.insertRow(); cells.forEach(([f, fmt, cls]) => { const td = tr.insertCell(); const v = r[f]; td.textContent = v === null || v === undefined ? '—' : (fmt ? fmt(v) : v); const c = typeof cls === 'function' ? cls(v, r) : cls; if (c) td.className = c; }); });
+  });
+}
+const sign = (v) => (v >= 0 ? 'td-good' : 'td-bad');
+rowsDraw('pos-rows', 'pos_view', [['symbol'], ['price', f2], ['gain_pct', pct, sign], ['stop', f2], ['to_stop_pct', pct], ['target', f2], ['action', null, 'td-text']]);
+rowsDraw('watch-rows', 'watch', [['sym'], ['sector', null, 'td-text'], ['close', f2], ['rs', d3.format('d')], ['to_ma20_pct', pct], ['from52h', pct], ['status', null, 'td-text']]);
+rowsDraw('month-rows', 'monthly', [['month'], ['realised_usd', (v) => f2(+v)], ['trades_closed'], ['tax_set_aside_eur', (v) => f2(+v)], ['account_value_eur', (v) => f2(+v)]]);
+
+dash.draw('ideas', (el) => {
+  const d = dash.data('ideas'); el.replaceChildren();
+  if (d.status === 'error') { el.textContent = 'Ideas failed to load.'; return; }
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  if (!d.data.length) { el.textContent = 'No setups today. Waiting is a position too.'; return; }
+  d.data.forEach((r, i) => {
+    const box = document.createElement('div'); box.className = 'td-idea';
+    const h = document.createElement('div'); h.className = 'td-big'; h.textContent = r.symbol + ' · ' + r.slot; box.append(h);
+    const dl = document.createElement('dl');
+    [['Price now ($)', f2(+r.price)], ['Entry', r.entry], ['Stop ($)', f2(+r.stop)], ['Target ($)', f2(+r.target)], ['Size', r.size], ['Before buying', r.check]].forEach(([k, v]) => {
+      const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd);
+    });
+    box.append(dl);
+    const cs = document.createElement('div'); cs.className = 'td-case';
+    [['Case for', r.bull], ['Case against', r.bear]].forEach(([k, v]) => { const c = document.createElement('div'); const h3 = document.createElement('h3'); h3.textContent = k; const p = document.createElement('p'); p.textContent = v; p.style.margin = '0'; c.append(h3, p); cs.append(c); });
+    box.append(cs);
+    box.setAttribute('data-source', 'ideas'); box.setAttribute('data-row', String(i));
+    el.append(box);
+  });
+});
+
+function lineChart(el, rows, series, opts) {
+  el.replaceChildren();
+  const W = el.clientWidth || 600, H = 240, m = {t: 10, r: 28, b: opts.strip ? 40 : 26, l: 52};
+  const x = d3.scaleUtc().domain(d3.extent(rows, (r) => r.d)).range([m.l, W - m.r]);
+  const vals = rows.flatMap((r) => series.map((s) => r[s.k])).filter((v) => v !== null && !isNaN(v));
+  const y = d3.scaleLinear().domain(d3.extent(vals)).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', opts.label);
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickFormat(d3.utcFormat('%b %y')));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(opts.yfmt));
+  series.forEach((s, i) => svg.append('path').datum(rows.filter((r) => r[s.k] !== null && !isNaN(r[s.k]))).attr('fill', 'none').style('stroke', dash.colors[i]).attr('stroke-width', i === 0 ? 2 : 1.5).attr('d', d3.line().x((r) => x(r.d)).y((r) => y(r[s.k]))));
+  if (opts.strip) {
+    const bw = Math.max(1, (W - m.l - m.r) / rows.length);
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(r.d) - bw / 2).attr('y', H - 12).attr('width', bw).attr('height', 8)
+      .style('fill', (r) => r.light === 'red' ? 'var(--color-bad)' : r.light === 'green' ? 'var(--color-ok)' : 'var(--color-warn)');
+  }
+  const tip = document.createElement('div'); tip.className = 'td-tip'; tip.hidden = true; el.append(tip);
+  const rule = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+  const bis = d3.bisector((r) => r.d).center;
+  svg.on('pointermove', (ev) => {
+    const [px] = d3.pointer(ev); const r = rows[bis(rows, x.invert(px))]; if (!r) return;
+    rule.style('display', null).attr('x1', x(r.d)).attr('x2', x(r.d));
+    tip.hidden = false;
+    tip.textContent = d3.utcFormat('%-d %b %Y')(r.d) + ' · ' + series.map((s) => s.name + ' ' + (r[s.k] === null ? '—' : opts.yfmt(r[s.k]))).join(' · ') + (r.light ? ' · light ' + r.light : '');
+    const left = Math.min(Math.max(0, x(r.d) - tip.offsetWidth / 2), W - tip.offsetWidth); tip.style.left = left + 'px'; tip.style.top = '0px';
+  }).on('pointerleave', () => { tip.hidden = true; rule.style('display', 'none'); });
+}
+
+dash.draw('regime-chart', (el) => {
+  const d = dash.data('regime');
+  if (d.status === 'error') { el.textContent = 'Market chart failed to load.'; return; }
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const rows = d.data.map((r) => ({d: new Date(r.date), qqq: num(r.qqq), ma50: num(r.qqq_ma50), ma200: num(r.qqq_ma200), light: r.light}));
+  lineChart(el, rows, [{k: 'qqq', name: 'QQQ'}, {k: 'ma50', name: '50-day'}, {k: 'ma200', name: '200-day'}], {label: 'QQQ price with its 50 and 200-day averages and the daily traffic light, last six months', yfmt: d3.format(',.0f'), strip: true});
+});
+dash.draw('bt-chart', (el) => {
+  const d = dash.data('backtest');
+  if (d.status === 'error') { el.textContent = 'Backtest chart failed to load.'; return; }
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const rows = d.data.map((r) => ({d: new Date(r.date), rules: num(r.rules) / 100, qqq: num(r.hold_qqq) / 100}));
+  lineChart(el, rows, [{k: 'rules', name: 'Rules'}, {k: 'qqq', name: 'Hold QQQ'}], {label: 'Backtest return of the trading rules compared with holding QQQ over the past year', yfmt: d3.format('+.0%')});
+});
+</script>
