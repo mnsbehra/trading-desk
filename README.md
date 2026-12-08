@@ -38,6 +38,7 @@ Main lesson: the traffic light roughly halved the drawdowns. One year and hand-p
 
 ## Changelog
 
+- **v4 (2026-12-08)** - daily brief adds a fundamentals screen (ROE, margin, revenue growth, P/E), a 3-day news check that blocks setups on bad news, risk-based sizing (1% of account, fractional shares), a "quality on sale" info list and scorekeeping of every suggestion; new evening check at 19:03 Helsinki.
 - **v3.1 (2026-12-06)** - daily scanner now uses an IBKR "pullback zone" screen (US stocks over $10B, uptrend, within 2% of the 20-day average) instead of the year's top performers; screener EMA filters documented as percent; dashboard tolerates missing 200-day values and the brief must write valid JSON (null, never NaN); dashboard, automation prompts and backlog added to the repo.
 - **v3 + dip slot (2026-12-01)** - pullback entries, stricter traffic light, half-size dip slot on red days.
 - **v2** - breakout + volume confirmation + basic traffic light.
