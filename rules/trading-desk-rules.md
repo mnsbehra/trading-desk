@@ -45,3 +45,11 @@ Pull positions with get_account_positions. For each: % from entry, distance to s
 
 ## Backtest reference (Dec 2025 - Nov 2026, 25 large caps)
 Hold QQQ +6.3% (worst drop -19.9%). v3 +1.7% (worst drop -4.7%, 48% win rate). v3 + dip slot +1.1% (-6.0%). Main proven benefit: the traffic light roughly halves drawdowns. One year, hand-picked stocks: treat as a sanity check, not a forecast. Code: `backtest/engine.py`.
+
+## v4 additions (2026-12-08)
+- **Fundamentals gate:** a new idea needs ROE >= 10%, net margin >= 5%, growing revenue and P/E 0-60 (IBKR screener). Price rules decide *when*; fundamentals decide *whether*.
+- **News gate:** material bad news in the last 3 trading days (guidance cut, late SEC filing, probe, downgrade wave, dilution, CEO exit, failed trial) blocks the setup.
+- **Sizing:** risk 1% of the account per trade (shares = 1% / (entry - stop)), capped at EUR 1,250 full or EUR 600 half; fractional shares allowed.
+- **Quality on sale:** profitable growers below their 50-day average are listed for information only, never as rule-based buys.
+- **Scorekeeping:** every idea, position suggestion and top-5 watch name is logged with its 5/10/30-day result vs QQQ.
+- **Evening check:** live prices vs stops 2.5 hours after the open.
